@@ -65,8 +65,12 @@ if [ ! -f "$OUT/.config" ]; then
 	"$BR_DIR/support/kconfig/merge_config.sh" -m -O "$OUT" "$OUT/.config" "$EXT/configs/$FRAG"
 	make -C "$BR_DIR" O="$OUT" olddefconfig
 	for sym in BR2_TOOLCHAIN_USES_MUSL BR2_PACKAGE_KSMBD_TOOLS BR2_PACKAGE_HEHENAS BR2_PACKAGE_NFS_UTILS \
-		BR2_PACKAGE_NFTABLES BR2_PACKAGE_SMARTMONTOOLS BR2_PACKAGE_UTIL_LINUX_FDISKS BR2_PACKAGE_UTIL_LINUX_WIPEFS; do
-		grep -q "^${sym}=y" "$OUT/.config" || echo "WARNING: $sym is not enabled in $OUT/.config"
+		BR2_PACKAGE_NFTABLES BR2_PACKAGE_SMARTMONTOOLS BR2_PACKAGE_UTIL_LINUX_BINARIES BR2_PACKAGE_UTIL_LINUX_WIPEFS; do
+		if ! grep -q "^${sym}=y" "$OUT/.config"; then
+			echo "ERROR: $sym is not enabled in $OUT/.config (wrong option name in the fragment?)"
+			rm -f "$OUT/.config"
+			exit 1
+		fi
 	done
 	[ "$BOARD" = rpi3 ] && { grep -q '^BR2_PACKAGE_RPI_FIRMWARE_CD=y' "$OUT/.config" || echo "WARNING: cut-down firmware not enabled (gpu_mem falls back to 64)"; }
 fi

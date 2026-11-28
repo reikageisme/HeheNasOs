@@ -141,7 +141,7 @@ jobs:
         run: |
           ls -lh dist/ || true
           ls -lh "$HEHENAS_WORK/output-$BOARD/images/" || true
-          grep -E '^BR2_(TOOLCHAIN_USES_MUSL|PACKAGE_(KSMBD_TOOLS|HEHENAS|NFS_UTILS|NFTABLES|SMARTMONTOOLS|UTIL_LINUX_FDISKS|UTIL_LINUX_WIPEFS|RPI_FIRMWARE_CD)|TOOLCHAIN_EXTERNAL_BOOTLIN.*|TARGET_ROOTFS_ISO9660.*)=' "$HEHENAS_WORK/output-$BOARD/.config" || true
+          grep -E '^BR2_(TOOLCHAIN_USES_MUSL|PACKAGE_(KSMBD_TOOLS|HEHENAS|NFS_UTILS|NFTABLES|SMARTMONTOOLS|UTIL_LINUX_BINARIES|UTIL_LINUX_WIPEFS|RPI_FIRMWARE_CD)|TOOLCHAIN_EXTERNAL_BOOTLIN.*|TARGET_ROOTFS_ISO9660.*)=' "$HEHENAS_WORK/output-$BOARD/.config" || true
       - uses: actions/upload-artifact@v4
         with:
           name: hehenas-${{ matrix.board }}

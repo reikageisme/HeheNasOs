@@ -33,6 +33,17 @@ pub fn compute(st: &AppState) -> Vec<Alert> {
             out.push(a("warn", "overview", format!("CPU nóng: {t:.0} °C"), "Gần ngưỡng hạ xung 80 °C."));
         }
     }
+    // Raspberry Pi firmware logs under-voltage; it makes USB disks drop out.
+    let log = std::fs::read_to_string(&cfg.log_file).unwrap_or_default();
+    let under = log.matches("Undervoltage detected").count();
+    if under > 0 {
+        out.push(a(
+            "warn",
+            "overview",
+            format!("Nguồn điện yếu ({under} lần sụt áp)"),
+            "Ổ USB có thể bị ngắt kết nối. Dùng adapter 5V/2.5A chất lượng tốt, cáp ngắn, hoặc cắm ổ qua hub USB có nguồn riêng.",
+        ));
+    }
     if snap.mem_total > 0 && snap.mem_available * 10 < snap.mem_total {
         out.push(a("warn", "system", "RAM sắp hết", "Còn dưới 10% RAM khả dụng."));
     }

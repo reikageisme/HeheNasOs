@@ -315,7 +315,7 @@ pub struct Job {
 }
 
 fn parse_ver(v: &str) -> (u64, u64, u64) {
-    let mut it = v.trim_start_matches('v').split(|c: char| c == '.' || c == '-').map(|x| x.parse().unwrap_or(0));
+    let mut it = v.trim_start_matches('v').split(['.', '-']).map(|x| x.parse().unwrap_or(0));
     (it.next().unwrap_or(0), it.next().unwrap_or(0), it.next().unwrap_or(0))
 }
 

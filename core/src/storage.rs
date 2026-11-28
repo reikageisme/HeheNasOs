@@ -679,8 +679,18 @@ pub fn h_initialize(cfg: &Config, disk: &str, label: &str) -> Result<String, Str
         return Err("Ổ đang có phân vùng được mount".into());
     }
     let devpath = format!("/dev/{disk}");
+    let have = |tool: &str| ["/sbin", "/usr/sbin", "/bin", "/usr/bin"].iter().any(|d| Path::new(d).join(tool).exists());
+    if have("wipefs") {
+        util::run(cfg.dry_run, "wipefs", &["-a", &devpath])?;
+    }
+    if !cfg.dry_run && !have("sfdisk") {
+        // No partitioning tool in this image: an ext4 filesystem on the whole
+        // disk works just as well for a NAS data disk.
+        crate::info!("initialising {devpath}: sfdisk not available, formatting the whole disk");
+        h_mkfs(cfg, disk, label)?;
+        return Ok(disk.to_string());
+    }
     crate::info!("initialising {devpath}: new GPT + ext4");
-    util::run(cfg.dry_run, "wipefs", &["-a", &devpath])?;
     util::run_input(cfg.dry_run, "sfdisk", &["--wipe", "always", &devpath], "label: gpt\n,,L\n")?;
     let part = if disk.ends_with(|c: char| c.is_ascii_digit()) { format!("{disk}p1") } else { format!("{disk}1") };
     if !cfg.dry_run {
