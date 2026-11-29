@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-HEHENAS_VERSION = 1.1.1
+HEHENAS_VERSION = 1.1.2
 HEHENAS_SITE = $(BR2_EXTERNAL_HEHENAS_PATH)/package/hehenas/files
 HEHENAS_SITE_METHOD = local
 HEHENAS_LICENSE = MIT

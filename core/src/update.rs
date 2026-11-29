@@ -233,6 +233,11 @@ pub fn h_apply(cfg: &Config, bundle: &str) -> Result<String, String> {
     }
 
     let kernel_new = cfg.boot_dir.join(format!("Image-{target}.new"));
+    // The idle slot's kernel is not in use: free its space on the small FAT
+    // partition before writing the new one. If the update fails later, the
+    // idle slot simply has no kernel and cannot be switched to.
+    let _ = fs::remove_file(&kernel_new);
+    let _ = fs::remove_file(cfg.boot_dir.join(format!("Image-{target}")));
     let (mut kernel_ok, mut rootfs_ok) = (false, false);
     crate::info!("update {}: writing slot {target} ({dev})", m.version);
     while let Some((name, size)) = pending.take() {

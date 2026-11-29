@@ -306,9 +306,10 @@ async function refreshNotifications() {
     const badge = $('#notif-badge');
     badge.hidden = !bad.length;
     badge.textContent = bad.length;
+    // (replaceChildren does not flatten arrays: wrap the list in an element)
     $('#notif-menu').replaceChildren(
       h('div', { class: 'menu-head' }, 'Thông báo'),
-      list.length ? list.map((a) => h('a', { class: 'notif-item', href: `#/${a.page || 'overview'}` }, alertChip(a), h('div', {}, h('strong', {}, a.title), h('small', {}, a.detail))))
+      list.length ? h('div', {}, list.map((a) => h('a', { class: 'notif-item', href: `#/${a.page || 'overview'}` }, alertChip(a), h('div', {}, h('strong', {}, a.title), h('small', {}, a.detail)))))
         : h('p', { class: 'muted pad center' }, 'Không có thông báo nào. Mọi thứ đều ổn.'));
     return list;
   } catch { return []; }

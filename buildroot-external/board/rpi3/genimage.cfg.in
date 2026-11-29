@@ -10,7 +10,7 @@ image boot.vfat {
 #BOOT_FILES#
 		}
 	}
-	size = 64M
+	size = 128M
 }
 
 image hehenas-rpi3b-aarch64.img {

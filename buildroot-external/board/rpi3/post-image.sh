@@ -24,8 +24,11 @@ printf 'root=/dev/mmcblk0p2 %s hehenas.slot=a\n' "$BASE" | tr -s ' ' > "$FW/cmdl
 printf 'root=/dev/mmcblk0p3 %s hehenas.slot=b\n' "$BASE" | tr -s ' ' > "$FW/cmdline-b.txt"
 printf 'kernel=Image-a\ncmdline=cmdline-a.txt\n' > "$FW/slot.txt"
 printf 'a = "%s"\nb = "%s"\n' "$VERSION" "$VERSION" > "$FW/hehenas-slots.toml"
-cp "${BINARIES_DIR}/Image" "${BINARIES_DIR}/Image-a"
-cp "${BINARIES_DIR}/Image" "${BINARIES_DIR}/Image-b"
+# gzip-compressed kernels (~10 MB instead of ~22 MB): the Pi firmware
+# decompresses them itself, and two of them fit easily on the FAT partition.
+gzip -9 -n -c "${BINARIES_DIR}/Image" > "${BINARIES_DIR}/Image.gz"
+cp "${BINARIES_DIR}/Image.gz" "${BINARIES_DIR}/Image-a"
+cp "${BINARIES_DIR}/Image.gz" "${BINARIES_DIR}/Image-b"
 
 # --- persistent state partition, pre-seeded with the default /etc files
 SEED="${BUILD_DIR}/persist-seed"
@@ -51,7 +54,7 @@ support/scripts/genimage.sh -c "$GENIMAGE_CFG"
 UPD="${BUILD_DIR}/update-bundle"
 rm -rf "$UPD"
 mkdir -p "$UPD"
-cp "${BINARIES_DIR}/Image" "$UPD/Image"
+cp "${BINARIES_DIR}/Image.gz" "$UPD/Image"
 gzip -9 -c "${BINARIES_DIR}/rootfs.ext4" > "$UPD/rootfs.ext4.gz"
 cat > "$UPD/manifest.json" <<EOF
 {
